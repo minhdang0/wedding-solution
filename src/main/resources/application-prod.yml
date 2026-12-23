@@ -1,0 +1,17 @@
+# Production: mọi thông tin kết nối lấy từ biến môi trường, không có giá trị mặc định nhạy cảm.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  jwt:
+    # Bắt buộc đặt JWT_SECRET (tối thiểu 32 byte sau khi giải mã Base64) khi chạy production
+    secret: ${JWT_SECRET}

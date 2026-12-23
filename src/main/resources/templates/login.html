@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Đăng nhập quản trị</title></head>
+<body><main>
+<h1>Đăng nhập quản trị</h1>
+<p th:if="${param.error}" role="alert">Đăng nhập không thành công.</p>
+<form th:action="@{/login}" method="post">
+    <label>Email <input type="email" name="email" autocomplete="username" required></label>
+    <label>Mật khẩu <input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Đăng nhập</button>
+</form>
+</main></body></html>

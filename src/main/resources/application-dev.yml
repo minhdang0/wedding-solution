@@ -1,0 +1,14 @@
+# Profile phát triển cục bộ (docker compose up -d để có PostgreSQL)
+app:
+  auth-cookie:
+    secure: ${AUTH_COOKIE_SECURE:false}
+  jwt:
+    secret: "${JWT_SECRET:ZGV2LW9ubHktY2hhbmdlLW1lLWF0LWxlYXN0LTMyLWNoYXJzISE=}"
+  admin:
+    email: ${ADMIN_EMAIL:admin@thiepcuoi.local}
+    password: ${ADMIN_PASSWORD:admin12345}
+
+logging:
+  level:
+    com.invitation: DEBUG
+    org.springframework.jdbc.core.JdbcTemplate: DEBUG

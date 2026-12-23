@@ -1,0 +1,122 @@
+[
+  {
+    "screen": "01",
+    "title": "Trang chủ",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/01_Trang_chu.xlsx",
+    "sheets": 10,
+    "apis": 4,
+    "sqlSteps": 7
+  },
+  {
+    "screen": "02",
+    "title": "Thư viện mẫu",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/02_Thu_vien_mau.xlsx",
+    "sheets": 10,
+    "apis": 3,
+    "sqlSteps": 6
+  },
+  {
+    "screen": "03",
+    "title": "Chi tiết mẫu",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/03_Chi_tiet_mau.xlsx",
+    "sheets": 10,
+    "apis": 6,
+    "sqlSteps": 9
+  },
+  {
+    "screen": "04",
+    "title": "Xem thử mẫu",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/04_Xem_thu_mau.xlsx",
+    "sheets": 10,
+    "apis": 2,
+    "sqlSteps": 2
+  },
+  {
+    "screen": "05",
+    "title": "Chỉnh thiệp",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/05_Chinh_thiep.xlsx",
+    "sheets": 10,
+    "apis": 5,
+    "sqlSteps": 8
+  },
+  {
+    "screen": "06",
+    "title": "Đặt thiệp",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/06_Dat_thiep.xlsx",
+    "sheets": 10,
+    "apis": 3,
+    "sqlSteps": 6
+  },
+  {
+    "screen": "07",
+    "title": "Bảng giá",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/07_Bang_gia.xlsx",
+    "sheets": 10,
+    "apis": 1,
+    "sqlSteps": 1
+  },
+  {
+    "screen": "08",
+    "title": "Liên hệ",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/08_Lien_he.xlsx",
+    "sheets": 10,
+    "apis": 1,
+    "sqlSteps": 1
+  },
+  {
+    "screen": "09",
+    "title": "Mẫu yêu thích",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/09_Mau_yeu_thich.xlsx",
+    "sheets": 10,
+    "apis": 3,
+    "sqlSteps": 6
+  },
+  {
+    "screen": "10",
+    "title": "Không tìm thấy",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/10_Khong_tim_thay.xlsx",
+    "sheets": 10,
+    "apis": 0,
+    "sqlSteps": 1
+  },
+  {
+    "screen": "11",
+    "title": "Đăng nhập",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/11_Dang_nhap.xlsx",
+    "sheets": 10,
+    "apis": 5,
+    "sqlSteps": 4
+  },
+  {
+    "screen": "12",
+    "title": "Thiệp của tôi",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/12_Thiep_cua_toi.xlsx",
+    "sheets": 10,
+    "apis": 3,
+    "sqlSteps": 5
+  },
+  {
+    "screen": "13",
+    "title": "Thanh toán đơn",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/13_Thanh_toan_don.xlsx",
+    "sheets": 10,
+    "apis": 3,
+    "sqlSteps": 7
+  },
+  {
+    "screen": "14",
+    "title": "Quản lý và xuất bản thiệp",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/14_Quan_ly_va_xuat_ban_thiep.xlsx",
+    "sheets": 10,
+    "apis": 10,
+    "sqlSteps": 24
+  },
+  {
+    "screen": "15",
+    "title": "Thiệp cưới công khai",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/15_Thiep_cuoi_cong_khai.xlsx",
+    "sheets": 10,
+    "apis": 6,
+    "sqlSteps": 16
+  }
+]
