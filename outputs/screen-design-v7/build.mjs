@@ -1,146 +1,179 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import {Workbook,SpreadsheetFile,FileBlob} from '@oai/artifact-tool';
-import {screens,apis,sql,wrapped,commonNotes,fieldLabels} from './design-data.mjs';
+import {screens,apis,sql,fieldLabels} from './design-data.mjs';
 const dir=new URL('.',import.meta.url).pathname;
-await fs.mkdir(dir+'files',{recursive:true});
-await fs.mkdir(dir+'previews',{recursive:true});
+const catalog=JSON.parse(await fs.readFile(dir+'../schema-v7/catalog.json','utf8'));
+await fs.mkdir(dir+'previews-v2',{recursive:true});
 const report=[];
+sql.Q01.text=sql.Q01.text.replace('t.tagline,t.description,','t.tagline,').replace(",tv.manifest->'editor' AS editor",'');
+sql.Q01.note='Các cột SELECT khớp HomeTemplateDto. Trả tối đa 6 mẫu ACTIVE có phiên bản READY.';
 const snake=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'_').replace(/_$/,'');
-const col=n=>String.fromCharCode(65+n);
-let tableNo=0;
-function tab(wb,name,headers,rows,widths){
- const s=wb.worksheets.add(name),end=rows.length+1,last=col(headers.length-1);
- const all=s.getRange(`A1:${last}${end}`);
- all.values=[headers,...rows.map(r=>r.map(v=>v==null?'—':v))];
- all.format.font={name:'Helvetica Neue',size:10,color:'#263D4A'};
- all.format.numberFormat='@';
- all.format.wrapText=true;all.format.verticalAlignment='center';
- for(let i=0;i<widths.length;i++)s.getRange(`${col(i)}1:${col(i)}${end}`).format.columnWidth=widths[i];
- s.tables.add(`A1:${last}${end}`,true,'DesignTable'+(++tableNo)).showFilterButton=true;
- // Bảng tài liệu đọc theo dòng, tô nhạt để giữ phần nội dung rõ ràng.
- s.getRange(`A2:${last}${end}`).format.fill='#FFFFFF';
- for(let r=2;r<=end;r++)if(r%2===0)s.getRange(`A${r}:${last}${r}`).format.fill='#F3F6F8';
- s.getRange(`A1:${last}1`).format={fill:'#DDE8EF',font:{name:'Helvetica Neue',size:10,bold:true,color:'#183B50'},wrapText:true,horizontalAlignment:'center',rowHeight:32};
- for(let i=0;i<rows.length;i++){
-  const lines=Math.max(...rows[i].map((v,j)=>String(v??'').split('\n').reduce((n,t)=>n+Math.max(1,Math.ceil(t.length/(widths[j]*0.90))),0)));
-  s.getRange(`A${i+2}:${last}${i+2}`).format.rowHeight=Math.max(30,lines*15+10);
+const widths={A:2,B:27,C:23,D:34,E:42,F:3,G:94};
+const fmt=v=>v===null?'null':typeof v==='object'?JSON.stringify(v):String(v);
+const sourceFor=(a,path)=>{
+ const key=path.replace(/\[\]/g,'').split('.').at(-1);
+ const shared={templateCode:'templates.code',packageCode:'plans.code',planCode:'plans.code',planName:'plans.name',publicBaseUrl:'template_versions.public_base_url',entryFile:'template_versions.entry_file',dataSchema:'template_versions.data_schema',editor:'template_versions.manifest',preview:'template_versions.manifest'};
+ if(shared[key])return shared[key];
+ if(a.id==='T05')return ({id:'templates.id',code:'templates.code',templateId:'templates.id',versionId:'template_versions.id',defaultData:'template_versions.default_data'})[key]||'template_versions.manifest';
+ if(['T04','F02','F03'].includes(a.id)&&key==='code')return 'templates.code';
+ const templateApis=['H01','T01','T02','T03','F01'];
+ const templateMap={id:'templates.id',code:'templates.code',name:'templates.name',tagline:'templates.tagline',description:'templates.description',poster:'templates.thumbnail_url',price:'templates.base_price',tags:'templates.tags',colors:'templates.colors',features:'templates.features',badge:'templates.badge',views:'templates.view_count',publicBaseUrl:'template_versions.public_base_url',entryFile:'template_versions.entry_file',preview:'template_versions.manifest',editor:'template_versions.manifest',versionId:'template_versions.id'};
+ if(templateApis.includes(a.id)&&templateMap[key])return templateMap[key];
+ if(a.id==='H02')return ({templateCount:'COUNT(templates.id)',totalViews:'SUM(templates.view_count)',minPrice:'MIN(templates.base_price)',maxPrice:'MAX(templates.base_price)',tag:'unnest(templates.tags)',count:'COUNT theo tag'})[key]||'Server tổng hợp';
+ if(a.id==='P01')return ({code:'plans.code',name:'plans.name',price:'plans.price',durationDays:'plans.duration_days',cardLimit:'plans.card_limit',features:'plans.features',perks:'plans.features',highlight:'plans.features'})[key]||'plans.features';
+ const table=a.id==='O01'?'order_requests':a.id==='C01'?'contact_messages':a.id.startsWith('A')?'users':a.id.startsWith('Y')?(key==='paymentRef'||key==='provider'||key==='paymentUrl'?'payments':'orders'):a.id==='G03'||a.id==='U05'?'rsvps':a.id==='G04'||a.id==='G05'||a.id==='U03'||a.id==='U04'?'comments':a.id==='G06'||a.id==='G07'?'card_guests':a.id==='M07'?'media_assets':'cards';
+ const names={publicId:'public_id',weddingData:'wedding_data',draftData:'draft_data',templateId:'template_id',templateCode:'template_id',versionId:'template_version_id',packageCode:'plan_id',groomName:'groom_name',brideName:'bride_name',weddingDate:'wedding_date',ceremonyTime:'ceremony_time',feastTime:'feast_time',contactName:'contact_name',requestedSubdomain:'requested_subdomain',createdAt:'created_at',updatedAt:'updated_at',updateCount:'update_count',fullName:'full_name',paymentRef:'payment_ref',orderCode:'order_code',planCode:'plan_id',paidAt:'paid_at',guestName:'guest_name',guestCount:'guest_count',guestToken:'public_id',mimeType:'mime_type',sizeBytes:'size_bytes',publicUrl:'public_url'};
+ const column=names[key]||key;
+ if(catalog.columns.some(c=>c.table_name===table&&c.column_name===column))return table+'.'+column;
+ if(a.id==='T05')return ({templateId:'templates.id',templateCode:'templates.code',versionId:'template_versions.id',defaultData:'template_versions.default_data',dataSchema:'template_versions.data_schema',editor:'template_versions.manifest',publicBaseUrl:'template_versions.public_base_url',entryFile:'template_versions.entry_file'})[key]||'template_versions.manifest';
+ if(key==='expiresAt')return 'deployments.expires_at';
+ if(key==='publicationNo')return 'card_publications.publication_no';
+ if(key==='cardId')return 'cards.id';
+ if(key==='commentId')return 'comments.id';
+ if(key==='guestName'&&a.id==='U01')return 'card_guests.guest_name';
+ if(['q','tag','sort','page','size','total','limit','offset'].includes(key))return 'Bộ lọc / phân trang';
+ if(['token','headerName','password','paymentUrl','providerPayload','available','received','recorded','favorite','url','acknowledged'].includes(key))return 'Ứng dụng / nhà cung cấp';
+ if(['templateName','poster'].includes(key))return key==='templateName'?'templates.name':'templates.thumbnail_url';
+ if(key==='views')return 'card_counters.view_count';
+ if(key==='comments')return 'card_counters.comment_count';
+ if(key==='rsvps')return 'card_counters.rsvp_count';
+ if(key==='attendingGuests')return 'SUM(rsvps.guest_count)';
+ if(key==='payable')return 'orders.amount - orders.discount';
+ if(a.id==='U02')return 'card_publications.data_snapshot';
+ if(['items','editor','preview','dataSchema'].includes(key))return 'DTO / JSON cấu trúc';
+ return 'Dữ liệu dẫn xuất / xem SQL';
+};
+function javaType(a,path,v,declared){
+ const source=sourceFor(a,path),c=catalog.columns.find(c=>c.table_name+'.'+c.column_name===source);
+ if(!declared&&['weddingData','defaultData','draftData'].includes(path.split('.').at(-1)))return 'String\njsonb';
+ if(declared){
+  const t=declared;
+  const j=t.includes('string')?'String':t==='long'?'Long':t==='integer'?'Integer':t==='UUID'?'UUID':t==='date'?'LocalDate':t==='time'?'LocalTime':t==='boolean'?'Boolean':t==='binary multipart'?'MultipartFile':t==='enum'?'String / Enum':t==='object'?'JsonNode':t==='hostname'?'String':t;
+  return j+(c?'\n'+c.type:t.includes('JSON')?'\njsonb sau parse':'');
  }
- s.freezePanes.freezeRows(1);
- s.freezePanes.freezeColumns(1);
- return s;
+ if(Array.isArray(v))return v.every(x=>typeof x==='string')?'String[]\ntext[]':'List<DTO>\nJSON array';
+ if(v&&typeof v==='object')return 'JsonNode / DTO\nJSON object';
+ if(c){const j=c.type.startsWith('numeric')?'BigDecimal':c.type==='bigint'?'Long':c.type==='integer'?'Integer':c.type==='boolean'?'Boolean':c.type==='uuid'?'UUID':c.type==='timestamp with time zone'?'OffsetDateTime':c.type==='date'?'LocalDate':c.type==='time without time zone'?'LocalTime':c.type==='jsonb'?'String / JsonNode':'String';return j+'\n'+c.type;}
+ if(v===null)return /At$/.test(path)?'OffsetDateTime\nnullable':'nullable';
+ return typeof v==='number'?/rice|mount|iscount|ayable/.test(path)?'BigDecimal\nVND':'Long / Integer':typeof v==='boolean'?'Boolean':'String';
 }
-const display=v=>v===null?'null':typeof v==='object'?JSON.stringify(v):typeof v==='string'&&/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(v)?JSON.stringify(v):String(v);
-function outputFields(value,prefix='',rows=[]){
- const name=prefix||'response';
+function output(a,value,prefix='',rows=[]){
  if(Array.isArray(value)){
-  rows.push([name,'array',fieldLabels[name.split('.').at(-1)]||'Danh sách kết quả',`Ví dụ ${value.length} phần tử, số lượng thực tế có thể khác.`]);
-  if(value.length)outputFields(value[0],name+'[]',rows);
+  if(!prefix&&value.length)return output(a,value[0],'',rows);
+  rows.push([prefix,javaType(a,prefix,value),sourceFor(a,prefix),fieldLabels[prefix.split('.').at(-1)]||'Danh sách kết quả']);
+  if(value[0]&&typeof value[0]==='object')output(a,value[0],prefix+'[]',rows);
  }else if(value!==null&&typeof value==='object'){
-  if(prefix)rows.push([prefix,'object',fieldLabels[prefix.split('.').at(-1)]||'Cấu trúc dữ liệu', 'Xem các trường con bên dưới.']);
-  for(const [k,v] of Object.entries(value))outputFields(v,prefix?prefix+'.'+k:k,rows);
- }else{
-  let type=value===null?'nullable':typeof value==='number'?(Number.isInteger(value)?'integer / long':'number'):typeof value;
-  if(typeof value==='string'&&/At$/.test(name))type='ISO-8601 datetime';
-  if(/(weddingData|defaultData)$/.test(name))type='string chứa JSON';
-  rows.push([name,type,fieldLabels[name.split('.').at(-1)]||'Giá trị theo JSON phiên bản mẫu',display(value)]);
- }
+  for(const [k,v] of Object.entries(value)){
+   const p=prefix?prefix+'.'+k:k;
+   if(v!==null&&typeof v==='object'&&!Array.isArray(v)){
+    rows.push([p,javaType(a,p,v),sourceFor(a,p),fieldLabels[k]||'Đối tượng JSON']);
+    // JSON thay đổi theo mẫu nên giữ nguyên object, không trải mọi thuộc tính trang trí.
+   }else if(Array.isArray(v))output(a,v,p,rows);
+   else rows.push([p,javaType(a,p,v),sourceFor(a,p),(fieldLabels[k]||'Giá trị trả về')+'\nVí dụ '+fmt(v)]);
+  }
+ }else rows.push(['data',a.raw?'HTML / JSON thuần':value===null?'null':javaType(a,'data',value),'Ứng dụng',value===null?'Không có dữ liệu nghiệp vụ, data=null.':fmt(value)]);
  return rows;
 }
-const errRows=(s)=>{
- const ids=s.apiIds.join(', ')||'Không có API riêng';
- const r=[['HTTP / Trạng thái','API liên quan','Điều kiện','Cách xử lý UI','Kỳ vọng kiểm thử']];
- r.push(['400',ids,'Sai định dạng/missing field/JSON không hợp lệ.','Hiện lỗi ở field, giữ dữ liệu đang nhập.','Không phát sinh bản ghi ghi dở.']);
- if(s.apiIds.some(id=>apis[id].auth.startsWith('Cookie')))r.push(['401',ids,'Phiên đăng nhập thiếu/hết hạn.','Thử refresh một lần khi phù hợp rồi về login.','Không retry lặp vô hạn.']);
- if(s.apiIds.some(id=>apis[id].method!=='GET'))r.push(['403',ids,'Thiếu CSRF hoặc không có quyền thao tác.','Lấy CSRF lại một lần nếu token cũ, vẫn lỗi thì thông báo.','Không dùng permitAll để bỏ qua CSRF của browser.']);
- r.push(['404',ids,'Mẫu/thiệp không có hoặc không thuộc tài khoản.','Hiện không tìm thấy, cho quay lại màn danh sách.','Không lộ dữ liệu chủ khác.']);
- if(s.apiIds.some(id=>apis[id].inputs.some(f=>f.name==='updateCount')||id==='M06'))r.push(['409',ids,'Sai updateCount, subdomain trùng hoặc trạng thái không cho ghi.','Tải lại phiên bản hiện tại và cho người dùng xử lý xung đột.','Không tự ghi đè dữ liệu mới hơn.']);
- if(s.apiIds.includes('M07'))r.push(['413 / 415','M07','File vượt giới hạn hoặc MIME không hỗ trợ.','Hiện lỗi tại ô ảnh/nhạc, giữ file cũ.','Không ghi metadata của upload thất bại.']);
- if(s.apiIds.some(id=>apis[id].method==='POST'))r.push(['429',ids,'Gửi quá tần suất cấu hình.','Thông báo chờ theo Retry-After nếu server có trả.','Không tự POST lại liên tục.']);
- r.push(['500 / lỗi mạng',ids,'Lỗi SQL, nguồn file hoặc kết nối.','Thông báo chung, có nút thử lại. Không hiện SQL stack trace.','Giữ form và transaction rollback khi ghi.']);
- s.tests.forEach((t,i)=>r.push(['TC-'+s.id+'-'+(i+1),'Màn '+s.id,t,'Thực hiện theo luồng màn hình.','Kết quả đúng mô tả tình huống.']));
- return r;
-};
-for(const s of screens){
- const wb=Workbook.create({defaultFont:'Helvetica Neue'});
- const items=s.apiIds.map(id=>apis[id]);
- if(items.some(x=>!x))throw Error('Missing API '+s.name);
- const summary=[
- ['Mã màn hình',s.id],['Tên màn hình',s.name],['Đường dẫn',s.route],['Mục tiêu',s.goal],['Hiện trạng source',s.current],['Nguồn đối chiếu',s.source],
- ['Phạm vi thiết kế','Đề xuất triển khai backend từ source hiện tại. Không xác nhận endpoint đề xuất đã hoạt động.'],
- ['Bố cục desktop','Các vùng bên dưới theo thứ tự từ trên xuống. Các bảng quản lý có phân trang.'],
- ['Bố cục mobile','Một cột, nút hành động đủ vùng chạm, không giấu lỗi field. Editor chuyển tab Chỉnh sửa / Xem trước.'],
- ...s.layout.map(([title,detail],i)=>['Vùng '+(i+1)+' '+title,detail]),
- ['Luồng mở màn',s.events[0]?.[3]||'Hiển thị trạng thái trang.'],
- ['Dữ liệu minh họa','ID, tên, ngày, số tiền và example.com trong các ví dụ chỉ minh họa hợp đồng API.'],
- ...s.notes.map((n,i)=>['Quyết định '+(i+1),n])];
- tab(wb,'Man hinh',['Hạng mục','Thiết kế'],summary,[31,116]);
- tab(wb,'Thanh phan',['Mã UI','Nội dung','Loại thành phần','Nguồn / Binding','Quy tắc hiển thị và nhập','Hành động'],s.ui,[15,28,23,40,72,33]);
- tab(wb,'Su kien',['Mã sự kiện','Khi nào','API','Thứ tự xử lý','Thành công','Thất bại'],s.events,[16,26,24,74,53,51]);
- const apiRows=items.length?items.map(a=>[a.id,a.method,a.url,a.title,a.auth,a.implemented?'Có trong source; kiểm tra quyền như ghi chú':'Đề xuất mới',String(a.status),a.sqlIds.join(', ')||'Không truy vấn DB trực tiếp',a.process||'Xem SQL và dữ liệu tương ứng.']):[['—','—','Không cần endpoint riêng','Điều hướng frontend','Công khai','Đã có UI','—','Không có','Xử lý local router.']];
- tab(wb,'API',['API ID','Method','Đường dẫn','Chức năng','Quyền / CSRF','Hiện trạng','HTTP thành công','SQL ID','Trình tự và ghi chú'],apiRows,[13,12,63,32,32,35,18,32,90]);
- const input=[],output=[],examples=[];
- for(const a of items){
-  if(!a.inputs.length)input.push([a.id,'—','Không có field đầu vào','—','—','Cookie và CSRF theo cột Quyền trong tab API.','—']);
-  for(const f of a.inputs)input.push([a.id,f.place,f.name,f.type,f.required?'Có':'Không',f.rule,display(f.example)]);
-  if(a.auth.includes('CSRF'))input.push([a.id,'header','X-XSRF-TOKEN','string','Có','Lấy token qua GET /api/auth/csrf cùng origin. Với login công khai vẫn cần token theo source hiện tại.','<csrf-token>']);
-  if(a.raw&&typeof a.response==='string')output.push([a.id,'body','HTML / provider format','Nội dung theo hợp đồng đặc biệt',a.response]);
-  else for(const r of outputFields(wrapped(a)))output.push([a.id,...r]);
-  const req={};for(const f of a.inputs){req[f.place]??={};req[f.place][f.name]=f.example;}
-  if(a.auth.includes('CSRF'))req.headers={'X-XSRF-TOKEN':'<csrf-token>'};
-  const response=a.raw?a.response:wrapped(a);
-  const headers=a.id==='A02'?['Set-Cookie accessToken=<HttpOnly>; Path=/api; SameSite=Strict','Set-Cookie refreshToken=<HttpOnly>; Path=/api/auth; SameSite=Strict','Secure khi production HTTPS. Không có Domain wildcard.']:a.id==='M03'?['Location: /api/me/cards/21']:a.id==='A05'?['Set-Cookie accessToken=; Max-Age=0','Set-Cookie refreshToken=; Max-Age=0']:[];
-  for(const [kind,obj] of [['Request',req],['Response',response],['Response headers',headers]]){
-   const text=typeof obj==='string'?obj:JSON.stringify(obj,null,2);
-   text.split('\n').forEach((line,i)=>examples.push([a.id,kind,i+1,line]));
+for(const screen of screens){
+ const wb=Workbook.create({defaultFont:'Helvetica Neue'}),s=wb.worksheets.add('Thiet ke');
+ const cells=[],bands=[],mergeRows=[],vertical=[];
+ const put=(r,c,value)=>cells.push({r,c,value});
+ const merge=(r,first,last,text,fill)=>{put(r,first,text);mergeRows.push({r,first,last});if(fill)bands.push({r,first,last,fill});};
+ merge(2,'B','G',screen.id+' '+screen.name);put(3,'B','Thiet ke');merge(3,'C','G',screen.route);
+ merge(5,'B','E','MÀN HÌNH\n'+screen.goal,'#DDE8EF');merge(5,'G','G','CÁCH ĐỌC\nTrái là các trường và kiểu. Phải là SQL đầy đủ của chính API đó.','#DDE8EF');
+ merge(6,'B','E','Bố cục từ trên xuống\n'+screen.layout.map((l,i)=>(i+1)+'. '+l[0]+' — '+l[1]).join('\n'));
+ merge(6,'G','G','Hiện trạng\n'+screen.current+'\n\nCookie HttpOnly theo source. API ghi của browser cần CSRF.\nMỗi khối dưới đây là một API độc lập.');
+ merge(7,'B','E','API trả JSON chuẩn {success, message, data}. Bảng đầu ra bên dưới mô tả các trường bên trong data.');
+ merge(7,'G','G','SQL dùng named parameters. :userId lấy từ tài khoản đã xác thực. :limit/:offset tính từ page và size.');
+ let row=9;
+ const index=[];
+ for(const aid of screen.apiIds){
+  const a=apis[aid],start=row;
+  merge(row,'B','G',a.method+' '+a.url+'    |    '+a.title,'#254D63');row++;
+  merge(row,'B','E','Quyền    '+a.auth+'\nThành công    HTTP '+a.status+'\n'+(a.implemented?'Đã có trong source, xem lưu ý về quyền.':'API đề xuất cần triển khai.'));
+  merge(row,'G','G',a.process||'Thực hiện theo SQL và trả DTO ở bảng bên trái.');row+=2;
+  const left=[],right=[];
+  left.push({heading:'NHẬN VÀO'});
+  left.push({header:true,values:['Trường / Vị trí','Kiểu Java / PostgreSQL','Cột DB / Nguồn','Bắt buộc và kiểm tra']});
+  if(!a.inputs.length)left.push({values:['Không có body','—','—','Dùng cookie/header theo quyền của API.']});
+  for(const f of a.inputs)left.push({values:[f.name+'\n('+f.place+')',javaType(a,f.name,f.example,f.type),sourceFor(a,f.name),(f.required?'Bắt buộc. ':'Tùy chọn. ')+f.rule+'\nVí dụ '+fmt(f.example).slice(0,160)]});
+  if(a.auth.includes('CSRF'))left.push({values:['X-XSRF-TOKEN\n(header)','String','GET /api/auth/csrf','Bắt buộc cho thao tác ghi của trình duyệt.']});
+  left.push({heading:'TRẢ RA TRONG data'});
+  left.push({header:true,values:['Tên trường','Kiểu Java / PostgreSQL','Cột DB / Nguồn','Ý nghĩa và ví dụ']});
+  for(const v of output(a,a.response))left.push({values:v});
+  const qs=a.sqlIds.map(id=>sql[id]);
+  if(screen.id==='13'&&aid==='Y01')qs.unshift({...sql.Q30,title:'Bước trước màn thanh toán — '+sql.Q30.title});
+  if(!qs.length)right.push({heading:'Không cần SQL trực tiếp',text:'Xử lý bằng Spring Security hoặc code ứng dụng.'});
+  for(let i=0;i<qs.length;i++){
+   const q=qs[i];
+   right.push({heading:(i+1)+'. '+q.title});
+   let text=q.text;
+   if(q.id==='Q41'&&a.url.startsWith('/api/public/'))text=text.replace('WHERE subdomain=:subdomain','WHERE public_id=CAST(:publicId AS uuid)');
+   // Giữ một block SQL liền mạch, xuống dòng projection để đọc dễ ở 100% zoom.
+   text=text.replace(/,t\./g,',\n    t.').replace(/,tv\./g,',\n    tv.');
+   const span=Math.max(2,Math.ceil(text.split('\n').reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/82)),0)*15/24)+1);
+   right.push({block:text,span});
+   for(let k=1;k<span;k++)right.push({reserved:true});
+   if(q.note)right.push({text:'Lưu ý    '+q.note});
+   right.push({text:''});
   }
- }
- if(items.length){
-  JSON.stringify({success:false,message:'Dữ liệu không hợp lệ',data:{phone:'Số điện thoại không đúng định dạng'}},null,2).split('\n').forEach((line,i)=>examples.push(['Chung','Response lỗi 400',i+1,line]));
- }
- if(!items.length){input.push(['—','—','Không có API','—','—','Màn này không cần dữ liệu server.','—']);output.push(['—','—','Không có response riêng','Hiển thị frontend','—']);examples.push(['—','UI',1,'Không cần HTTP request riêng cho route wildcard.']);}
- tab(wb,'Dau vao',['API ID','Vị trí','Tên trường','Kiểu','Bắt buộc','Validate / Quy tắc','Ví dụ'],input,[13,17,30,25,14,95,68]);
- tab(wb,'Dau ra',['API ID','Đường dẫn dữ liệu','Kiểu','Ý nghĩa','Ví dụ / Ghi chú'],output,[13,54,25,63,83]);
- tab(wb,'Vi du JSON',['API ID','Loại','Dòng','Nội dung'],examples,[13,23,10,125]);
- const sqlRows=[];
- for(const a of items)for(let i=0;i<a.sqlIds.length;i++){
-  const q=sql[a.sqlIds[i]];if(!q)throw Error('Missing SQL '+a.sqlIds[i]);
-  let text=q.text,note=q.note;
-  if(q.id==='Q41'&&a.url.startsWith('/api/public/')){
-   text=text.replace('WHERE subdomain=:subdomain','WHERE public_id=CAST(:publicId AS uuid)');
-   note+=' API UUID dùng biến thể WHERE public_id, server lấy card_id từ kết quả.';
+  const count=Math.max(left.length,right.length);
+  for(let i=0;i<count;i++){
+   const l=left[i],r=right[i];
+   if(l?.heading)merge(row+i,'B','E',l.heading,'#DDE8EF');
+   else if(l?.values){l.values.forEach((v,j)=>put(row+i,String.fromCharCode(66+j),v));if(l.header)bands.push({r:row+i,first:'B',last:'E',fill:'#EDF1F4'});}
+   if(r?.heading)merge(row+i,'G','G',r.heading,'#DDE8EF');
+   else if(r?.block!==undefined){put(row+i,'G',r.block);vertical.push({r:row+i,end:row+i+r.span-1});}
+   else if(r?.text)put(row+i,'G',r.text);
   }
-  sqlRows.push([a.id,q.id,i+1,q.title,text,note||'Bind named parameters theo dữ liệu server đã kiểm tra.']);
+  row+=count+1;
+  merge(row,'B','E','KHI LỖI\n400 sai dữ liệu. 401 thiếu đăng nhập. 403 thiếu quyền/CSRF. 404 không có hoặc không thuộc chủ. 409 trùng dữ liệu/sai phiên bản.');
+  merge(row,'G','G','UI\n'+screen.events.filter(e=>e[2].split(',').includes(aid)).map(e=>e[1]+' → '+e[4]+'; lỗi → '+e[5]).join('\n'));
+  index.push({api:aid,endpoint:a.method+' '+a.url,row:start});
+  row+=3;
  }
- if(s.id==='13')sqlRows.push(['Nghiệp vụ trước màn','Q30',0,sql.Q30.title,sql.Q30.text,sql.Q30.note]);
- if(!sqlRows.length)sqlRows.push(['—','—',0,'Không có SQL riêng','Không chạy truy vấn DB.','Luồng này chỉ dùng router, cấu hình hoặc Spring Security.']);
- tab(wb,'SQL',['API ID','SQL ID','Bước','Mục đích','SQL PostgreSQL','Điều kiện và transaction'],sqlRows,[18,13,9,34,121,95]);
- const errors=errRows(s);tab(wb,'Loi va kiem thu',errors[0],errors.slice(1),[23,33,75,73,63]);
- tab(wb,'Quy uoc',['Hạng mục','Nội dung'],commonNotes,[31,125]);
+ if(!screen.apiIds.length){merge(row,'B','G','Màn này không cần API hoặc SQL riêng. Angular router hiển thị nội dung và nút quay lại.','#DDE8EF');row+=2;}
+ merge(row,'B','G','LƯU Ý VÀ NGHIỆP VỤ CỦA MÀN HÌNH','#DDE8EF');row++;
+ for(const note of screen.notes){merge(row,'B','G',note);row++;}
+ merge(row,'B','G','CÁC TÌNH HUỐNG CẦN KIỂM THỬ','#DDE8EF');row++;
+ for(const t of screen.tests){merge(row,'B','G',t);row++;}
+ merge(row,'B','G','Thiết kế dựa trên source frontend và schema V7. Endpoint mới và giới hạn đề xuất chưa đồng nghĩa đã được code.');row++;
+ merge(row,'B','G','Nguồn đối chiếu    '+screen.source+'; src/main/resources/db/migration/V4–V7; AuthController; SecurityConfig; QueryDao.');row++;
+ const all=s.getRange('B2:G'+row);
+ all.format.font={name:'Helvetica Neue',size:10,color:'#263D4A'};all.format.wrapText=true;all.format.verticalAlignment='top';all.format.numberFormat='@';
+ for(const [c,width]of Object.entries(widths))s.getRange(c+'1:'+c+row).format.columnWidth=width;
+ for(const c of cells)s.getRange(c.c+c.r).values=[[c.value]];
+ for(const m of mergeRows)if(m.first!==m.last)s.mergeCells(m.first+m.r+':'+m.last+m.r);
+ for(const v of vertical){s.mergeCells('G'+v.r+':G'+v.end);s.getRange('G'+v.r).format.font.name='Consolas';}
+ for(const b of bands){const r=s.getRange(b.first+b.r+':'+b.last+b.r);r.format.fill=b.fill;r.format.font.bold=true;if(b.fill==='#254D63')r.format.font.color='#FFFFFF';}
+ s.getRange('B2:G2').format.font={size:15,bold:true,color:'#173B50'};
+ s.getRange('B2:G2').format.borders={bottom:{style:'thin',color:'#B8CAD5'}};
+ // Tính chiều cao theo từng vùng ghép và từng ô độc lập, giữ SQL cùng hàng không bị cắt.
+ const grouped=new Map();for(const c of cells){if(!grouped.has(c.r))grouped.set(c.r,[]);grouped.get(c.r).push(c);}
+ for(const [r,entries]of grouped){
+  let h=24;
+  for(const c of entries){if(c.c==='G'&&vertical.some(v=>v.r===r))continue;const m=mergeRows.find(m=>m.r===r&&m.first===c.c);let width=widths[c.c];if(m){width=0;for(let k=m.first.charCodeAt(0);k<=m.last.charCodeAt(0);k++)width+=widths[String.fromCharCode(k)]||0;}
+   const lines=String(c.value).split('\n').reduce((sum,line)=>sum+Math.max(1,Math.ceil(line.length/(width*0.88))),0);
+   h=Math.max(h,lines*15+10);
+  }
+  s.getRange('B'+r+':G'+r).format.rowHeight=h;
+ }
+ for(const idx of index)s.getRange('B'+idx.row+':G'+idx.row).format.rowHeight=30;
+ s.showGridLines=false;s.freezePanes.freezeRows(3);
  wb.recalculate();
- const filename=s.id+'_'+snake(s.name)+'.xlsx';
- const finalPath=dir+'files/'+filename;
- await (await SpreadsheetFile.exportXlsx(wb)).save(finalPath);
- const reopened=await SpreadsheetFile.importXlsx(await FileBlob.load(finalPath));
- for(const sheet of wb.worksheets.items){
-  const expected=sheet.getUsedRange().values,actual=reopened.worksheets.getItem(sheet.name).getUsedRange().values;
-  if(expected.length!==actual.length)throw Error(filename+': row count mismatch '+sheet.name);
-  // So toàn bộ giá trị, không chỉ số lượng dòng.
-  for(let r=0;r<expected.length;r++)for(let c=0;c<expected[r].length;c++)if(actual[r]?.[c] instanceof Date ? Date.parse(expected[r][c])!==actual[r][c].getTime() : (expected[r][c]??'')!==(actual[r]?.[c]??''))throw Error(filename+': cell mismatch '+sheet.name+' '+r+','+c);
-  const last=sheet.name==='API'?'E':sheet.name==='Man hinh'||sheet.name==='Quy uoc'?'B':sheet.name==='SQL'?'F':sheet.name==='Vi du JSON'?'D':sheet.name==='Dau ra'?'E':sheet.name==='Dau vao'?'G':'F';
-  // Duyệt phần mở đầu của từng tab và SQL dài nhất trong mỗi file.
-  const range=`A1:${last}${Math.min(3,expected.length)}`;
-  const blob=await wb.render({sheetName:sheet.name,range,scale:1,format:'png'});
-  await fs.writeFile(dir+'previews/'+s.id+'_'+snake(sheet.name)+'.png',new Uint8Array(await blob.arrayBuffer()));
+ const filename=screen.id+'_'+snake(screen.name)+'.xlsx',filepath=dir+'files/'+filename;
+ await (await SpreadsheetFile.exportXlsx(wb)).save(filepath);
+ const reopened=await SpreadsheetFile.importXlsx(await FileBlob.load(filepath));
+ if(reopened.worksheets.items.length!==1)throw Error('Expected one sheet');
+ const saved=reopened.worksheets.getItem('Thiet ke');
+ for(const c of cells){const v=saved.getRange(c.c+c.r).values[0][0];if(String(v??'')!==String(c.value??''))throw Error(filename+' value mismatch '+c.c+c.r);}
+ const apiStart=index[0]?.row||9;
+ for(const [name,range]of [['tongquan','B2:G8'],['api','B'+apiStart+':G'+Math.min(row,apiStart+27)]]){
+  const blob=await wb.render({sheetName:'Thiet ke',range,scale:1,format:'png'});
+  await fs.writeFile(dir+'previews-v2/'+screen.id+'_'+name+'.png',new Uint8Array(await blob.arrayBuffer()));
  }
- const longRow=sqlRows.reduce((best,row,i)=>row[4].length>sqlRows[best][4].length?i:best,0)+2;
- const blob=await wb.render({sheetName:'SQL',range:`D${longRow}:F${longRow}`,scale:1,format:'png'});
- await fs.writeFile(dir+'previews/'+s.id+'_SQL_long.png',new Uint8Array(await blob.arrayBuffer()));
- report.push({screen:s.id,title:s.name,file:finalPath,sheets:wb.worksheets.items.length,apis:items.length,sqlSteps:sqlRows.length});
- console.log('Saved '+filename+' ('+items.length+' APIs)');
+ report.push({screen:screen.id,file:filepath,sheets:1,rows:row,apis:index});
+ console.log('Saved '+filename+' / 1 sheet');
 }
-await fs.writeFile(dir+'report.json',JSON.stringify(report,null,2));
-// Xuất SQL được tham chiếu để kiểm tra PREPARE độc lập trong PostgreSQL tạm.
-const used=new Set(screens.flatMap(s=>s.apiIds.flatMap(id=>apis[id].sqlIds)));used.add('Q30');
-await fs.writeFile(dir+'sql-checks.json',JSON.stringify([...used].map(id=>sql[id]),null,2));
-console.log('Completed '+report.length+' workbooks.');
+await fs.writeFile(dir+'report-v2.json',JSON.stringify(report,null,2));
+console.log('Done '+report.length+' redesigned workbooks');

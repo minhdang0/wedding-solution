@@ -1,0 +1,396 @@
+[
+  {
+    "screen": "01",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/01_Trang_chu.xlsx",
+    "sheets": 1,
+    "rows": 130,
+    "apis": [
+      {
+        "api": "H01",
+        "endpoint": "GET /api/home/templates",
+        "row": 9
+      },
+      {
+        "api": "H02",
+        "endpoint": "GET /api/home/summary",
+        "row": 35
+      },
+      {
+        "api": "T01",
+        "endpoint": "GET /api/templates",
+        "row": 56
+      },
+      {
+        "api": "M01",
+        "endpoint": "GET /api/me/cards",
+        "row": 93
+      }
+    ]
+  },
+  {
+    "screen": "02",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/02_Thu_vien_mau.xlsx",
+    "sheets": 1,
+    "rows": 101,
+    "apis": [
+      {
+        "api": "T01",
+        "endpoint": "GET /api/templates",
+        "row": 9
+      },
+      {
+        "api": "F02",
+        "endpoint": "PUT /api/me/favorites/{code}",
+        "row": 46
+      },
+      {
+        "api": "F03",
+        "endpoint": "DELETE /api/me/favorites/{code}",
+        "row": 75
+      }
+    ]
+  },
+  {
+    "screen": "03",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/03_Chi_tiet_mau.xlsx",
+    "sheets": 1,
+    "rows": 168,
+    "apis": [
+      {
+        "api": "T02",
+        "endpoint": "GET /api/templates/{code}",
+        "row": 9
+      },
+      {
+        "api": "T03",
+        "endpoint": "GET /api/templates/{code}/related",
+        "row": 38
+      },
+      {
+        "api": "T04",
+        "endpoint": "POST /api/templates/{code}/views",
+        "row": 64
+      },
+      {
+        "api": "T05",
+        "endpoint": "GET /api/templates/{code}/editor",
+        "row": 93
+      },
+      {
+        "api": "F02",
+        "endpoint": "PUT /api/me/favorites/{code}",
+        "row": 113
+      },
+      {
+        "api": "F03",
+        "endpoint": "DELETE /api/me/favorites/{code}",
+        "row": 142
+      }
+    ]
+  },
+  {
+    "screen": "04",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/04_Xem_thu_mau.xlsx",
+    "sheets": 1,
+    "rows": 67,
+    "apis": [
+      {
+        "api": "T02",
+        "endpoint": "GET /api/templates/{code}",
+        "row": 9
+      },
+      {
+        "api": "T05",
+        "endpoint": "GET /api/templates/{code}/editor",
+        "row": 38
+      }
+    ]
+  },
+  {
+    "screen": "05",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/05_Chinh_thiep.xlsx",
+    "sheets": 1,
+    "rows": 149,
+    "apis": [
+      {
+        "api": "T05",
+        "endpoint": "GET /api/templates/{code}/editor",
+        "row": 9
+      },
+      {
+        "api": "M02",
+        "endpoint": "GET /api/me/cards/{cardId}",
+        "row": 29
+      },
+      {
+        "api": "M03",
+        "endpoint": "POST /api/me/cards",
+        "row": 58
+      },
+      {
+        "api": "M04",
+        "endpoint": "PUT /api/me/cards/{cardId}/draft",
+        "row": 87
+      },
+      {
+        "api": "M07",
+        "endpoint": "POST /api/me/cards/{cardId}/media",
+        "row": 113
+      }
+    ]
+  },
+  {
+    "screen": "06",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/06_Dat_thiep.xlsx",
+    "sheets": 1,
+    "rows": 112,
+    "apis": [
+      {
+        "api": "T01",
+        "endpoint": "GET /api/templates",
+        "row": 9
+      },
+      {
+        "api": "P01",
+        "endpoint": "GET /api/plans",
+        "row": 46
+      },
+      {
+        "api": "O01",
+        "endpoint": "POST /api/order-requests",
+        "row": 64
+      }
+    ]
+  },
+  {
+    "screen": "07",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/07_Bang_gia.xlsx",
+    "sheets": 1,
+    "rows": 36,
+    "apis": [
+      {
+        "api": "P01",
+        "endpoint": "GET /api/plans",
+        "row": 9
+      }
+    ]
+  },
+  {
+    "screen": "08",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/08_Lien_he.xlsx",
+    "sheets": 1,
+    "rows": 34,
+    "apis": [
+      {
+        "api": "C01",
+        "endpoint": "POST /api/contact-messages",
+        "row": 9
+      }
+    ]
+  },
+  {
+    "screen": "09",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/09_Mau_yeu_thich.xlsx",
+    "sheets": 1,
+    "rows": 94,
+    "apis": [
+      {
+        "api": "F01",
+        "endpoint": "GET /api/me/favorites",
+        "row": 9
+      },
+      {
+        "api": "F02",
+        "endpoint": "PUT /api/me/favorites/{code}",
+        "row": 40
+      },
+      {
+        "api": "F03",
+        "endpoint": "DELETE /api/me/favorites/{code}",
+        "row": 69
+      }
+    ]
+  },
+  {
+    "screen": "10",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/10_Khong_tim_thay.xlsx",
+    "sheets": 1,
+    "rows": 20,
+    "apis": []
+  },
+  {
+    "screen": "11",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/11_Dang_nhap.xlsx",
+    "sheets": 1,
+    "rows": 99,
+    "apis": [
+      {
+        "api": "A01",
+        "endpoint": "GET /api/auth/csrf",
+        "row": 9
+      },
+      {
+        "api": "A02",
+        "endpoint": "POST /api/auth/login",
+        "row": 23
+      },
+      {
+        "api": "A03",
+        "endpoint": "GET /api/auth/me",
+        "row": 43
+      },
+      {
+        "api": "A04",
+        "endpoint": "POST /api/auth/refresh",
+        "row": 61
+      },
+      {
+        "api": "A05",
+        "endpoint": "POST /api/auth/logout",
+        "row": 75
+      }
+    ]
+  },
+  {
+    "screen": "12",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/12_Thiep_cua_toi.xlsx",
+    "sheets": 1,
+    "rows": 101,
+    "apis": [
+      {
+        "api": "M01",
+        "endpoint": "GET /api/me/cards",
+        "row": 9
+      },
+      {
+        "api": "M02",
+        "endpoint": "GET /api/me/cards/{cardId}",
+        "row": 37
+      },
+      {
+        "api": "M08",
+        "endpoint": "DELETE /api/me/cards/{cardId}",
+        "row": 66
+      }
+    ]
+  },
+  {
+    "screen": "13",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/13_Thanh_toan_don.xlsx",
+    "sheets": 1,
+    "rows": 86,
+    "apis": [
+      {
+        "api": "Y01",
+        "endpoint": "GET /api/me/orders/{orderCode}",
+        "row": 9
+      },
+      {
+        "api": "Y02",
+        "endpoint": "POST /api/me/orders/{orderCode}/payment-attempts",
+        "row": 30
+      },
+      {
+        "api": "Y03",
+        "endpoint": "POST /api/payments/{provider}/webhook",
+        "row": 49
+      }
+    ]
+  },
+  {
+    "screen": "14",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/14_Quan_ly_va_xuat_ban_thiep.xlsx",
+    "sheets": 1,
+    "rows": 300,
+    "apis": [
+      {
+        "api": "M02",
+        "endpoint": "GET /api/me/cards/{cardId}",
+        "row": 9
+      },
+      {
+        "api": "M05",
+        "endpoint": "GET /api/me/cards/{cardId}/subdomain-availability",
+        "row": 38
+      },
+      {
+        "api": "M06",
+        "endpoint": "PATCH /api/me/cards/{cardId}/subdomain",
+        "row": 62
+      },
+      {
+        "api": "G01",
+        "endpoint": "POST /api/me/cards/{cardId}/publish",
+        "row": 87
+      },
+      {
+        "api": "G02",
+        "endpoint": "GET /api/me/cards/{cardId}/summary",
+        "row": 132
+      },
+      {
+        "api": "G03",
+        "endpoint": "GET /api/me/cards/{cardId}/rsvps",
+        "row": 157
+      },
+      {
+        "api": "G04",
+        "endpoint": "GET /api/me/cards/{cardId}/comments",
+        "row": 182
+      },
+      {
+        "api": "G05",
+        "endpoint": "PATCH /api/me/cards/{cardId}/comments/{commentId}",
+        "row": 207
+      },
+      {
+        "api": "G06",
+        "endpoint": "POST /api/me/cards/{cardId}/guests",
+        "row": 233
+      },
+      {
+        "api": "G07",
+        "endpoint": "GET /api/me/cards/{cardId}/guests",
+        "row": 264
+      }
+    ]
+  },
+  {
+    "screen": "15",
+    "file": "/Users/midag84dn/wedding-solution/outputs/screen-design-v7/files/15_Thiep_cuoi_cong_khai.xlsx",
+    "sheets": 1,
+    "rows": 171,
+    "apis": [
+      {
+        "api": "U01",
+        "endpoint": "GET https://{subdomain}.example.com/",
+        "row": 9
+      },
+      {
+        "api": "U02",
+        "endpoint": "GET https://{subdomain}.example.com/assets/data/wedding.json",
+        "row": 29
+      },
+      {
+        "api": "U03",
+        "endpoint": "GET /api/public/cards/{publicId}/comments",
+        "row": 44
+      },
+      {
+        "api": "U04",
+        "endpoint": "POST /api/public/cards/{publicId}/comments",
+        "row": 65
+      },
+      {
+        "api": "U05",
+        "endpoint": "POST /api/public/cards/{publicId}/rsvps",
+        "row": 91
+      },
+      {
+        "api": "U06",
+        "endpoint": "POST /api/public/cards/{publicId}/views",
+        "row": 124
+      }
+    ]
+  }
+]

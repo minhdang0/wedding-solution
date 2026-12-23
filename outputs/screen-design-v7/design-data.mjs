@@ -215,3 +215,6 @@ apis.F01.sqlIds.push('Q56');
 sql.Q27.text=sql.Q27.text.replace("AND status='DRAFT' AND published_at IS NULL RETURNING id;",`AND status='DRAFT' AND published_at IS NULL
 AND NOT EXISTS (SELECT 1 FROM order_cards oc JOIN orders o ON o.id=oc.order_id
 WHERE oc.card_id=cards.id AND o.status IN ('PAID','REFUNDED')) RETURNING id;`);
+
+sql.Q09.text=sql.Q09.text.replace('SELECT t.id,t.code,t.name,','SELECT t.id AS template_id,t.code AS template_code,t.name AS template_name,');
+sql.Q21.text=sql.Q21.text.replace('SELECT c.*,','SELECT c.*,t.code AS template_code,t.name AS template_name,t.thumbnail_url AS poster,').replace('FROM cards c JOIN template_versions','FROM cards c JOIN templates t ON t.id=c.template_id JOIN template_versions');
